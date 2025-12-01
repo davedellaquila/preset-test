@@ -5,7 +5,13 @@ import firebaseConfig from './firebase-config.json';
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+
+// Configure Google Auth Provider with light theme
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  theme: 'light',
+  prompt: 'select_account'
+});
 
 // Connect to Firebase Auth emulator only when explicitly enabled
 if (import.meta.env.VITE_USE_FIREBASE_EMULATOR === 'true') {

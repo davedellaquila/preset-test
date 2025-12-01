@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/lib/auth-context';
+import { api } from '@/lib/serverComm';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,15 +10,46 @@ import { Separator } from '@/components/ui/separator';
 import { User } from 'lucide-react';
 
 export function Settings() {
-  const { user } = useAuth();
+  const { userProfile, forceRefresh } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState({
-    displayName: user?.displayName || '',
-    email: user?.email || '',
+    displayName: userProfile?.display_name || '',
+    email: userProfile?.email || '',
   });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSave = () => {
-    // TODO: Implement save functionality
-    console.log('Saving settings...', { profile });
+  useEffect(() => {
+    if (userProfile) {
+      setProfile({
+        displayName: userProfile.display_name || '',
+        email: userProfile.email || '',
+      });
+    }
+  }, [userProfile]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    setError('');
+    
+    try {
+      await api.updateUserProfile({
+        display_name: profile.displayName || null,
+        email: profile.email || null,
+      });
+      
+      // Refresh user profile to show updated data
+      forceRefresh();
+      
+      // Navigate back to home after successful save
+      navigate('/');
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to save settings';
+      setError(errorMessage);
+      console.error('Error saving settings:', err);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -67,10 +100,17 @@ export function Settings() {
           </CardContent>
         </Card>
 
+        {/* Error Message */}
+        {error && (
+          <div className="p-4 border rounded-lg border-destructive bg-destructive/10">
+            <p className="text-destructive text-sm">{error}</p>
+          </div>
+        )}
+
         {/* Save Button */}
         <div className="flex justify-end">
-          <Button onClick={handleSave} className="w-full md:w-auto">
-            Save Changes
+          <Button onClick={handleSave} className="w-full md:w-auto" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Changes'}
           </Button>
         </div>
       </div>

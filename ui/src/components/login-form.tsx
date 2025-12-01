@@ -93,6 +93,11 @@ export function LoginForm() {
         // Try to link (upgrade anonymous user, preserves data)
         try {
           const provider = new GoogleAuthProvider();
+          // Configure provider with light theme for better visibility
+          provider.setCustomParameters({
+            theme: 'light',
+            prompt: 'select_account'
+          });
           const result = await linkWithPopup(currentUser, provider);
           
           // Success! Anonymous user upgraded, data preserved
